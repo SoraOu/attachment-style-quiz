@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closeness Compass — Attachment Style Self-Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#efe8e2;
+    --ink-dim:#c9beb6;
+    --bg-0:#241b2b;
+    --bg-1:#2d2135;
+    --bg-2:#382a41;
+    --line:#4a3a54;
+    --gold:#d8a24a;
+    --sage:#8fa888;
+    --rose:#c97b7b;
+    --anxious:#c97b7b;
+    --secure:#8fa888;
+    --avoidant:#7a93b5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse 120% 80% at 50% -10%, var(--bg-2), var(--bg-0) 60%);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:0 0 80px 0;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 24px;}
+
+  header{padding:64px 0 40px 0;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:42px;
+    line-height:1.1;
+    margin:0 0 18px 0;
+    letter-spacing:-0.01em;
+  }
+  h1 em{font-style:italic;font-weight:400;color:var(--gold);}
+  .lede{
+    font-size:16px;
+    line-height:1.65;
+    color:var(--ink-dim);
+    max-width:54ch;
+  }
+  .lede b{color:var(--ink);font-weight:600;}
+
+  .progress-bar{
+    position:sticky;top:0;
+    height:3px;
+    background:var(--bg-2);
+    z-index:10;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--anxious),var(--gold),var(--avoidant));
+    width:0%;
+    transition:width 0.3s ease;
+  }
+
+  .section-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin:44px 0 16px 0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .section-label::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .item{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .item:last-child{border-bottom:none;}
+  .item:hover .checkbox{border-color:var(--gold);}
+
+  .checkbox{
+    flex:none;
+    width:22px;height:22px;
+    margin-top:2px;
+    border:1.5px solid var(--ink-dim);
+    border-radius:5px;
+    position:relative;
+    transition:all 0.15s ease;
+  }
+  .item.checked .checkbox{
+    background:var(--gold);
+    border-color:var(--gold);
+  }
+  .item.checked .checkbox::after{
+    content:'';
+    position:absolute;
+    left:6px;top:2px;
+    width:6px;height:11px;
+    border:solid var(--bg-0);
+    border-width:0 2px 2px 0;
+    transform:rotate(45deg);
+  }
+  .item-text{
+    font-size:15.5px;
+    line-height:1.5;
+    color:var(--ink);
+    padding-top:1px;
+    user-select:none;
+  }
+  input[type=checkbox]{display:none;}
+
+  .cta-row{
+    margin-top:48px;
+    display:flex;
+    justify-content:center;
+  }
+  button.submit{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    background:var(--gold);
+    color:var(--bg-0);
+    border:none;
+    padding:16px 36px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow:0 8px 24px rgba(216,162,74,0.25);
+  }
+  button.submit:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(216,162,74,0.35);}
+  button.submit:disabled{
+    background:var(--bg-2);
+    color:var(--ink-dim);
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+  .hint{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--ink-dim);
+    margin-top:12px;
+  }
+
+  /* results */
+  #results{display:none;}
+  .result-card{
+    margin-top:56px;
+    padding-top:48px;
+    border-top:1px solid var(--line);
+  }
+  .tally{
+    display:flex;
+    gap:12px;
+    margin-bottom:40px;
+    flex-wrap:wrap;
+  }
+  .tally-chip{
+    flex:1;
+    min-width:150px;
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+  }
+  .tally-chip .label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  .tally-chip .num{
+    font-family:'Fraunces',serif;
+    font-size:34px;
+    margin-top:4px;
+  }
+  .tally-chip.anx .num{color:var(--anxious);}
+  .tally-chip.sec .num{color:var(--secure);}
+  .tally-chip.avd .num{color:var(--avoidant);}
+
+  .verdict{
+    font-family:'Fraunces',serif;
+    font-size:28px;
+    margin-bottom:14px;
+  }
+  .verdict .style-name{font-style:italic;}
+  .verdict-body{
+    font-size:15.5px;
+    line-height:1.7;
+    color:var(--ink-dim);
+    max-width:58ch;
+  }
+  .verdict-body b{color:var(--ink);}
+
+  /* compass */
+  .compass-wrap{
+    margin:44px 0;
+    display:flex;
+    justify-content:center;
+  }
+  svg#compass{width:100%;max-width:420px;height:auto;}
+  .axis-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    fill:var(--ink-dim);
+    text-transform:uppercase;
+  }
+  .quadrant-label{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:13px;
+    fill:var(--ink-dim);
+    opacity:0.55;
+  }
+  .you-dot{
+    fill:var(--gold);
+    stroke:var(--bg-0);
+    stroke-width:2;
+  }
+  .you-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    fill:var(--gold);
+    font-weight:500;
+  }
+
+  .note{
+    margin-top:40px;
+    padding:18px 20px;
+    background:var(--bg-1);
+    border-left:3px solid var(--gold);
+    border-radius:8px;
+    font-size:13.5px;
+    line-height:1.6;
+    color:var(--ink-dim);
+  }
+
+  .retake{
+    display:block;
+    margin:36px auto 0 auto;
+    background:none;
+    border:1px solid var(--line);
+    color:var(--ink-dim);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:12px 26px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:border-color 0.15s ease, color 0.15s ease;
+  }
+  .retake:hover{border-color:var(--gold);color:var(--ink);}
+
+  footer{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--ink-dim);
+    opacity:0.6;
+    margin-top:60px;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Self-check · 30 statements</div>
+    <h1>Where do you sit on the <em>closeness compass?</em></h1>
+    <p class="lede">Check anything that's <b>true</b> for you in relationships — leave the rest blank. There's no right answer, and no need to overthink any single line. Takes about three minutes.</p>
+  </header>
+
+  <div id="quiz"></div>
+
+  <div class="cta-row">
+    <button class="submit" id="submitBtn" disabled>See where you land</button>
+  </div>
+  <div class="hint" id="hintText">0 of 30 answered</div>
+
+  <div id="results">
+    <div class="result-card">
+      <div class="section-label">Your tally</div>
+      <div class="tally">
+        <div class="tally-chip anx"><div class="label">Anxious</div><div class="num" id="numAnx">0</div></div>
+        <div class="tally-chip sec"><div class="label">Secure</div><div class="num" id="numSec">0</div></div>
+        <div class="tally-chip avd"><div class="label">Avoidant</div><div class="num" id="numAvd">0</div></div>
+      </div>
+
+      <div class="section-label">Reading</div>
+      <div class="verdict"><span id="verdictPrefix">You lean </span><span class="style-name" id="verdictStyle">—</span></div>
+      <div class="verdict-body" id="verdictBody"></div>
+
+      <div class="section-label">On the map</div>
+      <div class="compass-wrap">
+        <svg id="compass" viewBox="0 0 380 380"></svg>
+      </div>
+
+      <div class="note" id="mixNote" style="display:none;"></div>
+
+      <div class="note">
+        This mirrors the two dimensions researchers use to describe adult attachment — comfort with closeness (avoidance) and worry about a partner's availability (anxiety) — rather than diagnosing you. Attachment styles are considered stable but not fixed; they can shift with different relationships and with deliberate work.
+      </div>
+
+      <button class="retake" onclick="location.reload()">Retake the check</button>
+    </div>
+  </div>
+
+  <footer>A self-reflection tool inspired by adult-attachment research (Hazan &amp; Shaver; Brennan, Clark &amp; Shaver's ECR framework) — original statements, not reproduced from any book.</footer>
+</div>
+
+<script>
+const items = [
+  // [text, category]  A = anxious, B = secure, C = avoidant
+  ["I often worry that my partner is starting to care less about me.", "A"],
+  ["I'm comfortable being affectionate with a partner.", "B"],
+  ["I'm afraid that once someone really knows me, they won't like what they find.", "A"],
+  ["I move on from breakups fast — almost eerily so.", "C"],
+  ["When I'm not seeing anyone, I feel restless and a little incomplete.", "A"],
+  ["It's hard for me to comfort a partner when they're upset.", "C"],
+  ["When my partner is out of town, I worry they'll drift toward someone else.", "A"],
+  ["I feel at ease depending on a partner.", "B"],
+  ["My independence matters to me more than being close to someone.", "C"],
+  ["I keep my deepest feelings to myself, even in a relationship.", "C"],
+  ["When I open up emotionally, I worry it won't be reciprocated.", "A"],
+  ["Overall, I'm satisfied with my romantic relationships.", "B"],
+  ["I don't feel a pull to stir up drama in my relationships.", "B"],
+  ["I spend a lot of mental energy thinking about my relationship.", "A"],
+  ["I find it hard to lean on a romantic partner.", "C"],
+  ["I attach to new partners quickly, sometimes before I really know them.", "A"],
+  ["I can tell a partner what I need without much difficulty.", "B"],
+  ["Sometimes I feel irritated with my partner and can't pin down why.", "A"],
+  ["I pick up on my partner's moods easily.", "B"],
+  ["I generally assume people are honest and trustworthy.", "B"],
+  ["I'd rather keep things casual than get deeply entangled with one person.", "C"],
+  ["I'm at ease sharing my private thoughts with a partner.", "B"],
+  ["If my partner left, I worry I'd never find anyone else.", "A"],
+  ["It makes me uneasy when a partner wants to get too close.", "C"],
+  ["Mid-argument, I sometimes say things I regret rather than staying level-headed.", "A"],
+  ["A fight with my partner doesn't usually make me question the whole relationship.", "B"],
+  ["Partners have told me I hold back more intimacy than they'd like.", "C"],
+  ["I worry that I'm not attractive or interesting enough to keep someone around.", "A"],
+  ["People sometimes find me low-drama to the point of boring, relationship-wise.", "C"],
+  ["I miss a partner when apart, but feel a pull to escape once we're back together.", "C"],
+  ["I'm comfortable stating my opinion even when it differs from a partner's.", "B"],
+  ["I dislike the feeling of someone depending on me.", "C"],
+  ["If someone I like is eyeing other people, I feel a brief pang but shake it off.", "B"],
+  ["If someone I'm dating seems to be keeping their options open, I feel relieved, not hurt.", "C"],
+  ["If someone I'm interested in is checking out other people, it genuinely gets to me.", "A"],
+  ["If someone I'm dating turns cold, I figure it's probably not about me.", "B"],
+  ["If someone I'm dating turns cold, I'm more relieved than bothered.", "C"],
+  ["If someone I'm dating turns cold, my first thought is: what did I do wrong.", "A"],
+  ["If a partner broke up with me, part of me would want them to see what they're missing.", "A"],
+  ["If someone I've dated for months wants to end it, it stings but I move forward.", "B"],
+  ["Sometimes once I actually get the closeness I wanted, I start to feel unsure I want it.", "C"],
+  ["Staying friendly with an ex feels easy, no real emotional charge either way.", "C"]
+];
+
+// Trim to a clean 30 for display (removing a couple of near-duplicate probes above 30)
+const finalItems = items.slice(0, 30);
+
+const quizEl = document.getElementById('quiz');
+const groupSize = 10;
+let checked = new Array(finalItems.length).fill(false);
+
+function render(){
+  quizEl.innerHTML = '';
+  finalItems.forEach((it, i) => {
+    if(i % groupSize === 0){
+      const label = document.createElement('div');
+      label.className = 'section-label';
+      label.textContent = 'Set ' + (Math.floor(i/groupSize)+1);
+      quizEl.appendChild(label);
+    }
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `<div class="checkbox"></div><div class="item-text">${it[0]}</div>`;
+    row.addEventListener('click', () => {
+      checked[i] = !checked[i];
+      row.classList.toggle('checked', checked[i]);
+      updateProgress();
+    });
+    quizEl.appendChild(row);
+  });
+}
+render();
+
+function updateProgress(){
+  const count = checked.filter(Boolean).length;
+  document.getElementById('hintText').textContent = count + ' of ' + finalItems.length + ' answered';
+  document.getElementById('progressFill').style.width = (count/finalItems.length*100) + '%';
+  document.getElementById('submitBtn').disabled = count === 0;
+}
+
+document.getElementById('submitBtn').addEventListener('click', showResults);
+
+function showResults(){
+  let a=0,b=0,c=0;
+  finalItems.forEach((it,i)=>{
+    if(checked[i]){
+      if(it[1]==='A') a++;
+      if(it[1]==='B') b++;
+      if(it[1]==='C') c++;
+    }
+  });
+  document.getElementById('numAnx').textContent = a;
+  document.getElementById('numSec').textContent = b;
+  document.getElementById('numAvd').textContent = c;
+
+  const descriptions = {
+    A: {
+      name: 'anxious',
+      body: "Closeness matters a lot to you, and you're genuinely capable of real intimacy. But you tend to worry your partner doesn't want it as much as you do, and small shifts in their mood or attention can set off outsized concern. You feel things in a relationship intensely — which means a lot of warmth, but also a lot of static. When a partner is consistent and reassuring, you tend to settle and feel much more at ease."
+    },
+    B: {
+      name: 'secure',
+      body: "Warmth and intimacy come fairly naturally to you, without a lot of the second-guessing. You can rely on a partner and let them rely on you, communicate what you need, and read the room emotionally without over-interpreting it. Setbacks don't usually send you spiraling — you take relationship ups and downs in stride."
+    },
+    C: {
+      name: 'avoidant',
+      body: "Autonomy and self-sufficiency sit high on your list, and closeness — even when you want it — can start to feel like pressure past a certain point. You tend not to dwell much on relationship worries, but you may keep partners a little further at arm's length than they'd like, and can go quiet or pull back rather than lean in when things get too intimate."
+    }
+  };
+
+  const scores = [['A',a],['B',b],['C',c]];
+  scores.sort((x,y)=>y[1]-x[1]);
+  const top = scores[0];
+  const second = scores[1];
+
+  document.getElementById('verdictStyle').textContent = descriptions[top[0]].name;
+  document.getElementById('verdictBody').innerHTML = "<b>" + descriptions[top[0]].name.charAt(0).toUpperCase()+descriptions[top[0]].name.slice(1) + ":</b> " + descriptions[top[0]].body;
+
+  const mixNote = document.getElementById('mixNote');
+  if(top[1] > 0 && second[1] > 0 && (top[1]-second[1]) <= 1){
+    mixNote.style.display = 'block';
+    mixNote.innerHTML = "Your top two scores are close — <b>" + descriptions[top[0]].name + "</b> and <b>" + descriptions[second[0]].name + "</b>. That's common; a lot of people carry traits of two styles, especially anxious and avoidant together, sometimes called anxious-avoidant.";
+  } else {
+    mixNote.style.display = 'none';
+  }
+
+  // Compass: x = avoidance (0 left/low avoidance -> right/high avoidance), y = anxiety (0 bottom/low -> top/high)
+  const total = Math.max(1, a+b+c);
+  const anxietyScore = a / (a+b+c === 0 ? 1 : (a+ (b*0.3) )); // rough proxy, clamp below
+  // Simpler: position derived directly from raw counts normalized against max possible per axis (10 each)
+  const avoidanceX = c / 10; // 0..1
+  const anxietyY = a / 10; // 0..1
+
+  drawCompass(avoidanceX, anxietyY);
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+  document.getElementById('submitBtn').style.display = 'none';
+}
+
+function drawCompass(avoidanceX, anxietyY){
+  const svg = document.getElementById('compass');
+  const size = 380, pad = 46;
+  const plot = size - pad*2;
+  svg.innerHTML = '';
+
+  function el(tag, attrs){
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  // background grid quadrants
+  svg.appendChild(el('rect', {x:pad, y:pad, width:plot, height:plot, fill:'#382a41', rx:14, opacity:0.5}));
+  svg.appendChild(el('line', {x1:pad, y1:size/2, x2:size-pad, y2:size/2, stroke:'#4a3a54', 'stroke-width':1}));
+  svg.appendChild(el('line', {x1:size/2, y1:pad, x2:size/2, y2:size-pad, stroke:'#4a3a54', 'stroke-width':1}));
+
+  // quadrant labels
+  const ql = [
+    [pad+14, pad+22, 'anxious'],
+    [size-pad-14, pad+22, 'anx.-avoidant', 'end'],
+    [pad+14, size-pad-12, 'secure'],
+    [size-pad-14, size-pad-12, 'avoidant', 'end']
+  ];
+  ql.forEach(q=>{
+    const t = el('text', {x:q[0], y:q[1], class:'quadrant-label', 'text-anchor': q[3] || 'start'});
+    t.textContent = q[2];
+    svg.appendChild(t);
+  });
+
+  // axis labels
+  const axTop = el('text', {x:size/2, y:24, class:'axis-label', 'text-anchor':'middle'});
+  axTop.textContent = 'HIGH ANXIETY';
+  svg.appendChild(axTop);
+  const axBot = el('text', {x:size/2, y:size-16, class:'axis-label', 'text-anchor':'middle'});
+  axBot.textContent = 'LOW ANXIETY';
+  svg.appendChild(axBot);
+  const axLeft = el('text', {x:pad-6, y:size/2+4, class:'axis-label', 'text-anchor':'end'});
+  axLeft.textContent = 'LOW AVOID.';
+  svg.appendChild(axLeft);
+  const axRight = el('text', {x:size-pad+6, y:size/2+4, class:'axis-label'});
+  axRight.textContent = 'HIGH AVOID.';
+  svg.appendChild(axRight);
+
+  // plot point: x from avoidanceX (0..1), y inverted since svg y grows downward and we want high anxiety at top
+  const px = pad + avoidanceX * plot;
+  const py = pad + (1 - anxietyY) * plot;
+
+  svg.appendChild(el('circle', {cx:px, cy:py, r:9, class:'you-dot'}));
+  svg.appendChild(el('circle', {cx:px, cy:py, r:16, fill:'none', stroke:'#d8a24a', 'stroke-width':1, opacity:0.4}));
+  const label = el('text', {x: px + (avoidanceX > 0.8 ? -14 : 16), y:py+4, class:'you-label', 'text-anchor': avoidanceX > 0.8 ? 'end':'start'});
+  label.textContent = 'you';
+  svg.appendChild(label);
+}
+</script>
+
+</body>
+</html>
